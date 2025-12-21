@@ -1,26 +1,50 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Office } from './entities/office.entity';
 import { CreateOfficeDto } from './dto/create-office.dto';
 import { UpdateOfficeDto } from './dto/update-office.dto';
 
 @Injectable()
 export class OfficesService {
-  create(createOfficeDto: CreateOfficeDto) {
-    return 'This action adds a new office';
+  constructor(
+    @InjectRepository(Office)
+    private readonly officeRepository: Repository<Office>,
+  ) {}
+
+  async create(createOfficeDto: CreateOfficeDto): Promise<Office> {
+    const office = this.officeRepository.create(createOfficeDto);
+    return this.officeRepository.save(office);
   }
 
-  findAll() {
-    return `This action returns all offices`;
+  async findAll(): Promise<Office[]> {
+    return this.officeRepository.find({
+      relations: {
+        site: true,
+      }
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} office`;
+  async findOne(id: string): Promise<Office | null> {
+    return this.officeRepository.findOne({
+      where: { id: id },
+      relations: {
+        site: true,
+      }
+    });
   }
 
-  update(id: number, updateOfficeDto: UpdateOfficeDto) {
-    return `This action updates a #${id} office`;
+  async update(id: string, updateOfficeDto: UpdateOfficeDto): Promise<Office | null> {
+    await this.officeRepository.update(id, updateOfficeDto);
+    return this.officeRepository.findOne({
+      where: { id: id },
+      relations: {
+        site: true,
+      }
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} office`;
+  async remove(id: string): Promise<void> {
+    await this.officeRepository.delete(id);
   }
 }
