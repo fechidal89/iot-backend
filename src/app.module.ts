@@ -5,9 +5,18 @@ import { DatabaseModule } from './database/database.module';
 import { SitesModule } from './sites/sites.module';
 import { OfficesModule } from './offices/offices.module';
 import { BookingsModule } from './bookings/bookings.module';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
-  imports: [DatabaseModule, SitesModule, OfficesModule, BookingsModule],
+  imports: [
+    DatabaseModule,
+    SitesModule,
+    OfficesModule,
+    BookingsModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+    })
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
