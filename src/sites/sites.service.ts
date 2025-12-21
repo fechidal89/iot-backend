@@ -1,26 +1,36 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Site } from './entities/site.entity';
 import { CreateSiteDto } from './dto/create-site.dto';
 import { UpdateSiteDto } from './dto/update-site.dto';
 
 @Injectable()
 export class SitesService {
-  create(createSiteDto: CreateSiteDto) {
-    return 'This action adds a new site';
+  constructor(
+    @InjectRepository(Site)
+    private readonly siteRepository: Repository<Site>,
+  ) {}
+
+  async create(createSiteDto: CreateSiteDto): Promise<Site> {
+    const site = this.siteRepository.create(createSiteDto);
+    return this.siteRepository.save(site);
   }
 
-  findAll() {
-    return `This action returns all sites`;
+  async findAll(): Promise<Site[]> {
+    return this.siteRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} site`;
+  async findOne(id: string): Promise<Site | null> {
+    return this.siteRepository.findOneBy({ id });
   }
 
-  update(id: number, updateSiteDto: UpdateSiteDto) {
-    return `This action updates a #${id} site`;
+  async update(id: string, updateSiteDto: UpdateSiteDto): Promise<Site | null> {
+    await this.siteRepository.update(id, updateSiteDto);
+    return this.siteRepository.findOneBy({ id });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} site`;
+  async remove(id: string): Promise<void> {
+    await this.siteRepository.delete(id);
   }
 }

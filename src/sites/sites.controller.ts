@@ -19,16 +19,16 @@ export class SitesController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.sitesService.findOne(+id);
+    return this.sitesService.findOne(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateSiteDto: UpdateSiteDto) {
-    return this.sitesService.update(+id, updateSiteDto);
+    return this.sitesService.update(id, updateSiteDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.sitesService.remove(+id);
+    return this.sitesService.remove(id);
   }
 }
