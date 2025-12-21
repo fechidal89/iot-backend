@@ -1,0 +1,5 @@
+In the database server you must install the extension postgis.
+
+```
+sudo apt-get install postgis postgresql-contrib
+```
