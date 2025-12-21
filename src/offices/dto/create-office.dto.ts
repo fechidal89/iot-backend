@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Site } from '../../sites/entities/site.entity';
 import { SiteDto } from 'src/sites/dto/site.dto';
+import { ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateOfficeDto {
   @ApiProperty({
@@ -31,8 +32,9 @@ export class CreateOfficeDto {
 
   @ApiProperty({
     nullable: false,
-    description: 'Site entity this office belongs to',
-    type: () => SiteDto,
+    description: 'Site entity this office belongs to'
   })
+  @ValidateNested()
+  @Type(() => SiteDto)
   site: SiteDto;
 }
