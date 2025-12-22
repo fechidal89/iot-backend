@@ -1,8 +1,10 @@
 import { ApiSecurity } from '@nestjs/swagger';
 import { BookingsService } from './bookings.service';
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, DefaultValuePipe, ParseIntPipe } from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { Pagination } from 'nestjs-typeorm-paginate';
 import { UpdateBookingDto } from './dto/update-booking.dto';
+import { Booking } from './entities/booking.entity';
 
 @ApiSecurity('api-key')
 @Controller('bookings')
@@ -15,8 +17,19 @@ export class BookingsController {
   }
 
   @Get()
-  findAll() {
-    return this.bookingsService.findAll();
+  findAll(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number = 1,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number = 10,
+  ): Promise<Pagination<Booking>> {
+    const route = `/${BookingsController.name.replace('Controller', '').toLowerCase()}`;
+
+    limit = limit > 100 ? 100 : limit;
+
+    return this.bookingsService.findAll({
+      page,
+      limit,
+      route,
+    });
   }
 
   @Get(':id')

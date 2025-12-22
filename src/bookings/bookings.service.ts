@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Booking } from './entities/booking.entity';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
+import { paginate, Pagination, IPaginationOptions } from 'nestjs-typeorm-paginate';
 
 @Injectable()
 export class BookingsService {
@@ -17,8 +18,8 @@ export class BookingsService {
     return this.bookingRepository.save(booking);
   }
 
-  async findAll(): Promise<Booking[]> {
-    return this.bookingRepository.find();
+  async findAll(options: IPaginationOptions): Promise<Pagination<Booking>> {
+    return paginate<Booking>(this.bookingRepository, options);
   }
 
   async findOne(id: string): Promise<Booking | null> {
