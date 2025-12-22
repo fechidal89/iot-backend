@@ -1,8 +1,10 @@
+import { ApiSecurity } from '@nestjs/swagger';
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { SitesService } from './sites.service';
 import { CreateSiteDto } from './dto/create-site.dto';
+import { SitesService } from './sites.service';
 import { UpdateSiteDto } from './dto/update-site.dto';
 
+@ApiSecurity('api-key')
 @Controller('sites')
 export class SitesController {
   constructor(private readonly sitesService: SitesService) {}

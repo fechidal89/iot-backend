@@ -1,24 +1,32 @@
-import { NestFactory } from '@nestjs/core';
+import { ApiKeyGuard } from './auth/api-key.guard';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
+  const builder = new DocumentBuilder()
+    .setTitle('IoT Backend API')
+    .setDescription('API documentation for IoT Backend')
+    .setVersion('1.0')
+    .addApiKey(
+      { type: 'apiKey', name: 'x-api-key', in: 'header' },
+      'api-key'
+    )
+    .build();
+  const document = SwaggerModule.createDocument(app, builder);
+
+  SwaggerModule.setup('api', app, document);
 
   app.useGlobalPipes(new ValidationPipe({
     transform: true,
     forbidNonWhitelisted: true,
   }));
+  app.useGlobalGuards(new ApiKeyGuard(configService));
 
-  const config = new DocumentBuilder()
-    .setTitle('IoT Backend API')
-    .setDescription('API documentation for IoT Backend')
-    .setVersion('1.0')
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
-
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(configService.get('PORT') ?? 3000);
 }
 bootstrap();
