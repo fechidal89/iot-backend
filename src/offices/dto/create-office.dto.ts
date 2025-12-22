@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SiteDto } from 'src/sites/dto/site.dto';
+import { SiteDto } from './site.dto';
 import { ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 

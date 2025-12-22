@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { OfficeDto } from 'src/offices/dto/office.dto';
+import { OfficeDto } from './office.dto';
 import { IsDateString, IsEmail, IsNotEmpty, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
