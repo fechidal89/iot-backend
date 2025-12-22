@@ -29,7 +29,7 @@ export class CreateBookingDto {
 
   @ApiProperty({
     description: 'Start time of the booking (timestamp)',
-    example: '2024-06-01T09:00:00.000Z',
+    example: '2024-06-01T09:00:00',
   })
   @IsNotEmpty()
   @IsDateString()
@@ -37,7 +37,7 @@ export class CreateBookingDto {
 
   @ApiProperty({
     description: 'End time of the booking (timestamp)',
-    example: '2024-06-01T10:00:00.000Z',
+    example: '2024-06-01T10:00:00',
   })
   @IsNotEmpty()
   @IsDateString()
