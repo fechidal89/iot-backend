@@ -26,6 +26,17 @@ async function bootstrap() {
     forbidNonWhitelisted: true,
   }));
   app.useGlobalGuards(new ApiKeyGuard(configService));
+  app.enableCors({
+    origin: [
+      `http://localhost:${configService.get('FRONTEND_PORT') ?? 8080}`
+    ],
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE"
+    ]
+  });
 
   await app.listen(configService.get('PORT') ?? 3000);
 }
