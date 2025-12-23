@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Site } from './entities/site.entity';
@@ -21,16 +21,26 @@ export class SitesService {
     return this.siteRepository.find();
   }
 
-  async findOne(id: string): Promise<Site | null> {
-    return this.siteRepository.findOneBy({ id });
+  async findOne(id: string): Promise<Site> {
+    return this.findByIdOrThrow(id);
   }
 
-  async update(id: string, updateSiteDto: UpdateSiteDto): Promise<Site | null> {
+  async update(id: string, updateSiteDto: UpdateSiteDto): Promise<Site> {
+    await this.findByIdOrThrow(id);
     await this.siteRepository.update(id, updateSiteDto);
-    return this.siteRepository.findOneBy({ id });
+    return this.findByIdOrThrow(id);
   }
 
   async remove(id: string): Promise<void> {
+    await this.findByIdOrThrow(id);
     await this.siteRepository.delete(id);
+  }
+
+  private async findByIdOrThrow(id: string): Promise<Site> {
+    const site = await this.siteRepository.findOneBy({ id });
+    if (!site) {
+      throw new NotFoundException('Site not found');
+    }
+    return site;
   }
 }

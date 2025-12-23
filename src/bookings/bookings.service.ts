@@ -1,14 +1,15 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, Repository } from 'typeorm';
+import { Between, Not, Repository } from 'typeorm';
 import { Booking } from './entities/booking.entity';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { paginate, Pagination, IPaginationOptions } from 'nestjs-typeorm-paginate';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { NotFoundError } from 'rxjs';
 
 const MAX_BOOKINGS_PER_PERIOD = 3;
-const PERIOD_TYPE: 'week' | 'month' = 'week'; // Change to 'month' if needed
+const PERIOD_TYPE: 'week' | 'month' = 'week';
 
 @Injectable()
 export class BookingsService {
@@ -38,17 +39,27 @@ export class BookingsService {
     return paginate<Booking>(this.bookingRepository, options);
   }
 
-  async findOne(id: string): Promise<Booking | null> {
-    return this.bookingRepository.findOneBy({ id });
+  async findOne(id: string): Promise<Booking> {
+    return this.findByIdOrThrow(id);
   }
 
-  async update(id: string, updateBookingDto: UpdateBookingDto): Promise<Booking | null> {
+  async update(id: string, updateBookingDto: UpdateBookingDto): Promise<Booking> {
+    await this.findByIdOrThrow(id);
     await this.bookingRepository.update(id, updateBookingDto);
-    return this.bookingRepository.findOneBy({ id });
+    return this.findByIdOrThrow(id);
   }
 
   async remove(id: string): Promise<void> {
+    await this.findByIdOrThrow(id);
     await this.bookingRepository.delete(id);
+  }
+
+  private async findByIdOrThrow(id: string): Promise<Booking> {
+    const booking = await this.bookingRepository.findOneBy({ id });
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+    return booking;
   }
 
   private async hasBookingConflict(bookingDto: CreateBookingDto): Promise<boolean> {

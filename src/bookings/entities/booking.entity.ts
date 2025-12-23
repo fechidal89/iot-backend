@@ -8,7 +8,7 @@ export class Booking {
   @PrimaryColumn({ type: 'char', length: 26 })
   id: string = ulid();
 
-  @ManyToOne(() => Office, { nullable: false })
+  @ManyToOne(() => Office, { nullable: false, eager: true })
   @JoinColumn()
   office: Office;
 

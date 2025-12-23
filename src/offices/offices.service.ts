@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Office } from './entities/office.entity';
@@ -18,33 +18,29 @@ export class OfficesService {
   }
 
   async findAll(): Promise<Office[]> {
-    return this.officeRepository.find({
-      relations: {
-        site: true,
-      }
-    });
+    return this.officeRepository.find();
   }
 
-  async findOne(id: string): Promise<Office | null> {
-    return this.officeRepository.findOne({
-      where: { id: id },
-      relations: {
-        site: true,
-      }
-    });
+  async findOne(id: string): Promise<Office> {
+    return this.findByIdOrThrow(id);
   }
 
-  async update(id: string, updateOfficeDto: UpdateOfficeDto): Promise<Office | null> {
+  async update(id: string, updateOfficeDto: UpdateOfficeDto): Promise<Office> {
+    await this.findByIdOrThrow(id);
     await this.officeRepository.update(id, updateOfficeDto);
-    return this.officeRepository.findOne({
-      where: { id: id },
-      relations: {
-        site: true,
-      }
-    });
+    return this.findByIdOrThrow(id);
   }
 
   async remove(id: string): Promise<void> {
+    await this.findByIdOrThrow(id);
     await this.officeRepository.delete(id);
+  }
+
+  private async findByIdOrThrow(id: string): Promise<Office> {
+    const office = await this.officeRepository.findOneBy({ id });
+    if (!office) {
+      throw new NotFoundException('Office not found');
+    }
+    return office;
   }
 }
